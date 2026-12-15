@@ -1,4 +1,5 @@
 import requests
+import sqlite3
 import csv
 url = "https://api.open-meteo.com/v1/forecast"
 params = {
@@ -21,3 +22,17 @@ with open("weather_data.csv", "w", newline="") as csvfile:
     writer.writerow(["Date", "Max Temperature (°C)"])
     for date, max_temp_c in zip(dates, temps):
         writer.writerow([date, max_temp_c])
+
+conn = sqlite3.connect("weather_data.db")
+cursor = conn.cursor()
+cursor.execute("""
+    CREATE TABLE IF NOT EXISTS weather (
+        date TEXT PRIMARY KEY,
+        max_temp_c REAL
+    )
+""")
+for date, max_temp_c in zip(dates, temps):
+    cursor.execute("INSERT OR REPLACE INTO weather (date, max_temp_c) VALUES (?, ?)", (date, max_temp_c))
+conn.commit()
+conn.close()
+print("Weather data saved to weather_data.csv and weather_data.db") 
