@@ -13,13 +13,11 @@ data = response.json()
 dates = data["daily"]["time"]
 temps = data["daily"]["temperature_2m_max"]
 
-print(dates)
-print(temps)
 for date, temp in zip(dates, temps):
     print(date, temp)
 
 with open("weather_data.csv", "w", newline="") as csvfile:
     writer = csv.writer(csvfile)
     writer.writerow(["Date", "Max Temperature (°C)"])
-    for date, max_temp in zip(dates, temps):
-        writer.writerow([date, temp])
+    for date, max_temp_c in zip(dates, temps):
+        writer.writerow([date, max_temp_c])
